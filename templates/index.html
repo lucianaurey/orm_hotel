@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Hotel</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.0.8/css/dataTables.dataTables.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-inner">
+            <div class="header-brand">
+                <span class="brand-icon">⬡</span>
+                <span class="brand-name">Grand Hotel</span>
+            </div>
+            <nav class="header-nav">
+                <a href="#filtros" class="nav-link active">Dashboard</a>
+                <a href="#reservas" class="nav-link">Reservas</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+
+        <!-- HERO -->
+        <section class="page-hero">
+            <p class="page-label">Análisis Operacional</p>
+            <h1 class="page-title">Dashboard de Reservas</h1>
+        </section>
+
+        <!-- FILTROS -->
+        <section class="filters-panel" id="filtros">
+            <div class="filters-grid">
+
+                <div class="filter-group">
+                    <label class="filter-label" for="anio">Año</label>
+                    <select id="anio" class="filter-select">
+                        <option value="Todos">Todos</option>
+                        {% for a in anios %}
+                        <option value="{{ a }}">{{ a }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label" for="mes">Mes</label>
+                    <select id="mes" class="filter-select">
+                        <option value="Todos">Todos</option>
+                        {% set nombres_mes = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                                              'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'] %}
+                        {% for m in meses %}
+                        <option value="{{ m }}">{{ nombres_mes[m-1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label" for="cliente">Cliente</label>
+                    <select id="cliente" class="filter-select">
+                        <option value="Todos">Todos</option>
+                        {% for c in clientes %}
+                        <option value="{{ c.id_cliente }}">
+                            {{ c.nombres }} {{ c.apellido_paterno }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-action">
+                    <button id="btnFiltrar" class="btn-consultar">Consultar</button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- FILA 1: Ingresos mensuales + Clientes frecuentes -->
+        <section class="charts-section">
+            <div class="charts-grid">
+
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h2 class="chart-title">Ingresos Mensuales</h2>
+                        <span class="chart-tag">Periodo</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="graficaIngresos"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h2 class="chart-title">Clientes Frecuentes</h2>
+                        <span class="chart-tag">Frecuencia</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="graficaClientes"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- FILA 2: Habitaciones más usadas + Ocupación -->
+        <section class="charts-section">
+            <div class="charts-grid">
+
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h2 class="chart-title">Habitaciones Más Utilizadas</h2>
+                        <span class="chart-tag">Usos</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="graficaHabitaciones"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h2 class="chart-title">Ocupación por Habitación</h2>
+                        <span class="chart-tag">Noches</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="graficaOcupacion"></canvas>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- FILA 3: Ingresos por reserva (filtrable) -->
+        <section class="charts-section">
+            <div class="chart-card">
+                <div class="chart-card-header">
+                    <h2 class="chart-title">Ingresos por Reserva</h2>
+                    <span class="chart-tag">Pagos</span>
+                </div>
+                <div class="chart-wrapper chart-wrapper--wide">
+                    <canvas id="graficaReservas"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- TABLA -->
+        <section class="table-section" id="reservas">
+            <div class="table-card">
+                <div class="table-card-header">
+                    <h2 class="chart-title">Detalle de Reservas</h2>
+                </div>
+                <div class="table-responsive">
+                    <table id="tablaDatos" class="display" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Año</th>
+                                <th>Mes</th>
+                                <th>Cliente</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th>Personas</th>
+                                <th>Total (Bs.)</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>Grand Hotel · Sistema de Gestión · Bases de Datos II</p>
+    </footer>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/2.0.8/js/dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
